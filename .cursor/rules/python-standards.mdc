@@ -1,0 +1,67 @@
+---
+description: Python coding standards and best practices
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Python Standards
+
+## Type Hints
+
+Always use type hints for function signatures and class attributes.
+
+```python
+# BAD
+def process_message(message):
+    return message.upper()
+
+# GOOD
+def process_message(message: str) -> str:
+    return message.upper()
+```
+
+## Error Handling
+
+Never use bare except clauses. Always log errors and provide context.
+
+```python
+# BAD
+try:
+    result = do_something()
+except Exception:
+    pass
+
+# GOOD
+try:
+    result = do_something()
+except ValueError as e:
+    logger.error("Processing failed", extra={"error": str(e)})
+    raise RuntimeError("Failed to process") from e
+```
+
+## Imports
+
+Follow isort conventions (stdlib, third-party, first-party), enforced by Ruff's `I` rules.
+
+```python
+# GOOD
+import os
+from typing import Any
+
+from pydantic import BaseModel
+
+from myapp.models import User
+```
+
+## Pydantic Models
+
+Use Pydantic `Field` with descriptions for configuration classes.
+
+```python
+# GOOD
+from pydantic import BaseModel, Field
+
+class AppConfig(BaseModel):
+    debug: bool = Field(default=False, description="Enable debug mode")
+    port: int = Field(default=8000, ge=1, le=65535, description="Server port")
+```

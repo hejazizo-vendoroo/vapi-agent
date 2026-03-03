@@ -1,0 +1,18 @@
+{
+  // Use the local .venv Python interpreter (uv)
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  // Automatically trim trailing whitespace on save
+  "files.trimTrailingWhitespace": true,
+  // Format files on save
+  "editor.formatOnSave": true,
+  // Use Ruff as the default formatter for Python files
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      // Run Ruff's auto-fixes on save (equivalent to ruff --fix)
+      "source.fixAll": "explicit",
+      "source.organizeImports": "explicit"
+    }
+  }
+}

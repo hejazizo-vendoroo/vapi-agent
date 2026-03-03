@@ -1,0 +1,77 @@
+# See https://pre-commit.com for more information
+# See https://pre-commit.com/hooks.html for more hooks
+repos:
+  # ---- General file hygiene ------------------------------------------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        exclude: ^mkdocs\.yml$
+      - id: check-toml
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: debug-statements
+
+  # ---- uv.lock consistency --------------------------------------------------
+  - repo: local
+    hooks:
+      - id: uv-lock-check
+        name: uv.lock consistency
+        entry: uv lock --check
+        language: system
+        files: ^(uv\.lock|.*pyproject\.toml)$
+        pass_filenames: false
+
+  # ---- Ruff (linter + formatter) -------------------------------------------
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.7
+    hooks:
+      # Linter — runs ruff check with autofix
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      # Formatter — runs ruff format
+      - id: ruff-format
+
+  # ---- MyPy (type checking) -------------------------------------------------
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.19.1
+    hooks:
+      - id: mypy
+        additional_dependencies:
+          - pydantic>=2.0.0
+          - pydantic-settings>=2.7.1
+          - python-dotenv>=1.2.1
+          - fastapi>=0.125.0
+          - langchain-core>=0.3.0
+          - langchain-openai>=0.3.0
+          - langgraph>=0.2.0
+
+  # ---- Markdown linting ------------------------------------------------------
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.47.0
+    hooks:
+      - id: markdownlint
+        args: ["--fix", "--disable", "MD013", "--"]
+
+  # ---- Conventional commits -------------------------------------------------
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.0.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args:
+          [
+            feat,
+            fix,
+            docs,
+            style,
+            refactor,
+            perf,
+            test,
+            build,
+            ci,
+            chore,
+            revert,
+          ]

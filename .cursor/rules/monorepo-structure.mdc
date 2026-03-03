@@ -1,0 +1,61 @@
+---
+description: Monorepo organization and workspace conventions
+alwaysApply: true
+---
+
+# Monorepo Structure
+
+## Workspace Organization
+
+- **apps/** — Independent services (deployable independently)
+- **libs/** — Shared libraries
+- **docs/** — MkDocs documentation
+
+## Adding Dependencies
+
+Always specify the workspace member when adding dependencies.
+
+```bash
+# BAD
+uv add httpx
+
+# GOOD
+uv add httpx --package example
+```
+
+## Importing Shared Code
+
+Import from `shared` package, never use relative paths across workspace boundaries.
+
+```python
+# BAD
+from ...libs.shared.shared.utils import helper
+
+# GOOD
+from shared.utils import helper
+```
+
+## Creating New Services
+
+```
+apps/new-service/
+├── pyproject.toml
+├── new_service/
+│   └── __init__.py
+└── tests/
+    └── __init__.py
+```
+
+Register the service in root `pyproject.toml`:
+
+```toml
+[project]
+dependencies = ["new-service"]
+
+[tool.uv.sources]
+new-service = { workspace = true }
+```
+
+## Shared Library
+
+Add reusable utilities to `libs/shared/`, not service-specific code.

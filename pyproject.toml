@@ -1,0 +1,82 @@
+[project]
+name = "my-project"
+version = "0.1.0"
+description = ""
+requires-python = ">=3.12"
+dependencies = [
+    "shared",
+    "example",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pre-commit>=4.0",
+    "ruff>=0.8",
+    "mypy>=1.19.1",
+]
+docs = [
+    "mkdocs>=1.6",
+    "mkdocs-material>=9.5",
+    "mkdocs-autorefs>=1.0",
+    "mkdocstrings[python]>=0.27",
+]
+
+[tool.uv.workspace]
+members = ["apps/*", "libs/*"]
+
+[tool.uv.sources]
+shared = { workspace = true }
+example = { workspace = true }
+
+# pyright / basedpyright
+[tool.pyright]
+pythonVersion = "3.12"
+extraPaths = ["libs/shared", "apps/example"]
+
+# mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+mypy_path = ["libs/shared", "apps/example"]
+
+# ruff
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+exclude = [".git", ".mypy_cache", ".ruff_cache", ".venv", "__pypackages__", "__pycache__", "build", "dist", "node_modules"]
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I", "N", "UP", "B", "A", "COM", "C4", "DTZ", "ISC", "PIE", "PT", "Q", "RSE", "RET", "SLF", "SIM", "TID", "TCH", "ARG", "PTH", "ERA", "PL", "TRY", "FLY", "PERF", "FURB", "LOG", "RUF"]
+ignore = ["COM812", "ISC001", "PLR0913", "PLR2004", "TRY003", "RET504", "ARG001"]
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "PLR2004", "ARG"]
+"__init__.py" = ["F401"]
+
+[tool.ruff.lint.isort]
+force-single-line = false
+combine-as-imports = true
+
+[tool.ruff.lint.flake8-pytest-style]
+fixture-parentheses = false
+
+[tool.ruff.lint.pylint]
+max-args = 8
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-format = true
+docstring-code-line-length = "dynamic"
+
+[tool.pytest.ini_options]
+testpaths = ["apps/example/tests"]

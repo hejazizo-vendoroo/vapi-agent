@@ -1,0 +1,20 @@
+---
+description: Documentation standards for MkDocs content
+globs: "docs/**/*.md"
+alwaysApply: false
+---
+
+# Documentation Standards
+
+## File Organization
+
+- **getting-started/** — Setup, installation, quickstart
+- **development/** — Contributing, testing, deployment
+
+## Cross-References
+
+Use relative links for internal documentation.
+
+```markdown
+See [Project Structure](../getting-started/project-structure.md) for details.
+```

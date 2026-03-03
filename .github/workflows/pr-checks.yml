@@ -1,0 +1,50 @@
+name: PR Checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, assigned, unassigned]
+
+jobs:
+  pr-title:
+    name: Validate PR Title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR title follows conventional commits
+        run: |
+          TITLE="${{ github.event.pull_request.title }}"
+          if ! echo "$TITLE" | grep -qE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\(.+\))?: .+$'; then
+            echo "::error::PR title must follow conventional commit format: 'type(scope): description' or 'type: description'"
+            exit 1
+          fi
+
+  pr-assignee:
+    name: Validate PR Assignee
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR has an assignee
+        run: |
+          if [ -z "${{ join(github.event.pull_request.assignees.*.login, '') }}" ]; then
+            echo "::error::This PR has no assignee. Please assign at least one person."
+            exit 1
+          fi
+
+  lint-and-typecheck:
+    name: Lint & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Set up Python
+        run: uv python install 3.12
+      - name: Verify uv.lock is up-to-date
+        run: uv lock --check
+      - name: Install dependencies
+        run: uv sync --all-packages --group dev
+      - name: Ruff lint
+        run: uv run ruff check .
+      - name: Ruff format check
+        run: uv run ruff format --check .
+      - name: Mypy type check
+        run: uv run mypy .

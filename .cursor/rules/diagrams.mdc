@@ -1,0 +1,41 @@
+---
+description: Standards for diagrams and visual architecture documentation
+alwaysApply: true
+---
+
+# Diagram Standards
+
+## Always Use Mermaid
+
+Use Mermaid syntax for all diagrams in Markdown files. Never use ASCII art or box-drawing characters.
+
+````markdown
+# ❌ BAD — ASCII art
+```
+┌─────────┐    ┌──────────┐
+│  Redis   │◄───│   API    │
+└─────────┘    └──────────┘
+```
+
+# ✅ GOOD — Mermaid
+```mermaid
+graph LR
+    API[LangGraph API] --> Redis[(Redis)]
+```
+````
+
+## Diagram Types
+
+| Use Case | Mermaid Type |
+|---|---|
+| System architecture / data flow | `graph LR` or `graph TD` |
+| Sequence of interactions | `sequenceDiagram` |
+| Agent graph / state machine | `stateDiagram-v2` or `graph TD` |
+| CI/CD or process flow | `flowchart TD` |
+
+## Style Guidelines
+
+- Use meaningful node labels (not just IDs)
+- Add colors with `style` for key components
+- Keep diagrams focused — one concern per diagram
+- Use `LR` (left-to-right) for pipelines, `TD` (top-down) for hierarchies
